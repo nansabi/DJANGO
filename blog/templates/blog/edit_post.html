@@ -1,0 +1,66 @@
+{% extends 'blog/base.html' %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row d-flex justify-content-center mt-5">
+        <div class="col-6">
+            <h3>Edit Post</h3>
+            
+            <div class="">
+                {% include 'blog/includes/errors.html' %}
+            </div>
+
+            <div class="my-3">
+                <!-- Add enctype for file uploads -->
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <!-- Title -->
+                    <div class="form-group mb-3">
+                        <label for="title" class="form-label">Title</label>
+                        <input type="text" class="form-control" name="title" id="title"
+                               value="{{ post.title }}">
+                    </div>
+
+                    <!-- Content -->
+                    <div class="form-group mb-3">
+                        <label for="content" class="form-label">Content</label>
+                        <textarea class="form-control" name="content" id="content">{{ post.content }}</textarea>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="form-group mb-3">
+                        <label for="category" class="form-label">Category</label>
+                        <select class="form-control" name="category" id="category">
+                            <option value="">Select</option>
+                            {% for category in categories %}
+                                <option value="{{ category.id }}"
+                                    {% if post.category.id == category.id %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Image Upload -->
+                    <div class="form-group mb-3">
+                        <label for="image" class="form-label">Image</label>
+                        <input type="file" class="form-control" name="image" id="image">
+                        <small class="text-muted">Upload a new image to replace the current one.</small>
+                        {% if post.image %}
+                            <div class="mt-2">
+                                <img src="{{ post.image.url }}" alt="{{ post.title }}" class="img-fluid" style="max-height:200px;">
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="my-3 d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary">Update Post</button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

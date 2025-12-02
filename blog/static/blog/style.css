@@ -1,18 +1,148 @@
-html, body {
-  height: 100%;
+/* -----------------------------
+   Reset & Base
+------------------------------- */
+* {
+  box-sizing: border-box;
   margin: 0;
+  padding: 0;
 }
 
 body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.6;
   display: flex;
   flex-direction: column;
+  min-height: 100vh;
+  background-color: #f8f9fa; /* Light gray background */
 }
 
-main {
-  flex: 1 0 auto;     /* Fills remaining height */
+a {
+  transition: all 0.3s ease;
 }
 
+/* -----------------------------
+   Header
+------------------------------- */
+header {
+  background: linear-gradient(135deg, #4B6CB7 0%, #182848 100%);
+  padding: 1rem 2rem;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+header h3 {
+  font-weight: 700;
+  margin: 0;
+}
+
+header a {
+  color: #fff;
+  font-weight: 500;
+  text-decoration: none;
+  padding: 0.5rem 0.8rem;
+  border-radius: 5px;
+}
+
+header a:hover {
+  background-color: rgba(255,255,255,0.15);
+}
+
+/* Center nav links on medium+ screens */
+header .d-flex {
+  flex-wrap: wrap;
+}
+
+header .d-flex a {
+  margin: 0 0.3rem;
+}
+
+/* -----------------------------
+   Footer
+------------------------------- */
 footer {
-  flex-shrink: 0;
+  background-color: #182848;
+  color: #fff;
+  padding: 1rem 2rem;
+  text-align: center;
+  margin-top: auto;
+}
+
+footer span {
+  font-weight: 500;
+}
+
+/* -----------------------------
+   Buttons
+------------------------------- */
+.btn-primary {
+  background-color: #4B6CB7;
+  border: none;
+  transition: 0.3s;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background-color: #182848;
+  color: #fff;
+}
+
+/* -----------------------------
+   Card / Post Styles
+------------------------------- */
+.card {
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+.card img {
+  object-fit: cover;
   width: 100%;
+  height: 200px;
+}
+
+.card-body h5 {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.card-body p {
+  color: #555;
+}
+
+/* -----------------------------
+   Pagination
+------------------------------- */
+.pagination {
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.page-link {
+  color: #4B6CB7;
+}
+
+.page-link:hover {
+  background-color: #4B6CB7;
+  color: #fff;
+}
+
+/* -----------------------------
+   Responsive Adjustments
+------------------------------- */
+@media (max-width: 768px) {
+  header .d-flex {
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .card img {
+    height: 150px;
+  }
 }

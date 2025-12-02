@@ -1,44 +1,71 @@
-{% extends 'blog/base.html'%}
-{%block content%}
-    <div class="container-fluid">
-        <div class="row d-flex justify-content-center mt-5">
-            <div class="col-4">
-                <h3>New Post</h3>
-                <div class="">
-                    {% include 'blog/includes/errors.html'%}
-                </div>
-    
-                <div class="my-3">
-                    <form method="post">
-                        {% csrf_token %}
-                        <div class="form-group">
-                            <label for="title" class="form-label">Title</label>
-                            <input type="text" class="form-control" name="title" id="title" value="">
-                        </div>
-                       
-                        <div class="form-group">
-                            <label for="content" class="form-label">Content</label>
-                            <textarea class="form-control" id="content" name="content"></textarea>
-                        </div>
-    
-                        <div class="form-group">
-                            <label for="category" class="form-label">Category</label>
-                            <select class="form-control" id="category" name="category">
-                                <option value="">Select</option>
-                                {% if categories %}
-                                   {% for category in categories%}
-                                          <option value="{{category.id}}">{{category.name}}</option>
-                                    {% endfor%}
-                                {% endif %}
-                            </select>
-                        </div>
-                       
-                        <div class="my-3 d-flex justify-content-end">
-                            <button type="submit" class="btn btn-primary">Create</button>
-                        </div>
-                    </form>
-                </div>
+{% extends 'blog/base.html' %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row d-flex justify-content-center mt-5">
+        <div class="col-6">
+            <h3>New Post</h3>
+            
+            <div class="">
+                {% include 'blog/includes/errors.html' %}
             </div>
+
+            <div class="my-3">
+                <!-- Add enctype for file uploads -->
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <!-- Title -->
+                    <div class="form-group mb-3">
+                        <label for="title" class="form-label">Title</label>
+                        <input type="text" class="form-control" name="title" id="title"
+                               value="{{ form.title|default:'' }}">
+                    </div>
+
+                    <!-- Content -->
+                    <div class="form-group mb-3">
+                        <label for="content" class="form-label">Content</label>
+                        <textarea class="form-control" name="content" id="content">{{ form.content|default:'' }}</textarea>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="form-group mb-3">
+                        <label for="category" class="form-label">Category</label>
+                        <select class="form-control" name="category" id="category">
+                            <option value="">Select</option>
+                            {% for category in categories %}
+                                <option value="{{ category.id }}"
+                                    {% if form.category == category.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Image Upload -->
+                    <div class="form-group mb-3">
+                        <label for="image" class="form-label">Image</label>
+                        <input type="file" class="form-control" name="image" id="image">
+                        <small class="text-muted">Leave blank to use default image.</small>
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="my-3 d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary">Create Post</button>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- Preview -->
+            {% if post %}
+            <div class="mt-4">
+                <h4>{{ post.title }}</h4>
+                <img src="{{ post.image.url|default_if_none:'https://via.placeholder.com/400x200.png?text=No+Image' }}" 
+                     alt="{{ post.title }}" class="img-fluid my-3">
+                <p>{{ post.content }}</p>
+            </div>
+            {% endif %}
         </div>
     </div>
+</div>
 {% endblock %}

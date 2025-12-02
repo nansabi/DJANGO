@@ -89,3 +89,4 @@ class PostForm(forms.ModelForm):
             raise forms.ValidationError(' Your title must be atleast 5 char')
         if content and len(content)<10:
             raise forms.ValidationError('Your content must be atleast 10 char')
+        return cleaned_data

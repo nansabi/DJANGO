@@ -1,37 +1,42 @@
 from django.db import models
 from django.utils.text import slugify
-from django.contrib.auth.models import User  # Imports Django’s built-in User model, so we can link posts to users.
-
-
+from django.contrib.auth.models import User
 
 # Category
 class Category(models.Model):
-    name = models.CharField(max_length=100)
+    name = models.CharField(max_length=100, unique=True)
     
     def __str__(self):
         return self.name
     
-    
-    
-# Create your models here.
+
+# Post model
 class Post(models.Model):
     title = models.CharField(max_length=100)
     content = models.TextField()
-    image_url = models.URLField(null=True)# BLAN=TRUE=> MEANS THIS COLOUMN IS AN OPTIONAL ONE
+    image = models.ImageField(
+        upload_to='post_images/',  # Folder inside MEDIA_ROOT
+        null=True,
+        blank=True,
+        default='post_images/default.png'  # Make sure you have a default image in this folder
+    )
     created_at = models.DateTimeField(auto_now_add=True)
-    slug = models.SlugField(unique=True, null=True,blank=True )
-    category = models.ForeignKey(Category , on_delete=models.CASCADE)# FOREIGNKEY=> CREATES A MANY TO ONE RELATION ONDELETE = > IF A CATEGORY IS DELETED AND ALL THE POSTS UNDER IT ALSO GETS DELETED
-    user = models.ForeignKey(User ,  on_delete=models.CASCADE , null=True)
-    
+    slug = models.SlugField(unique=True, null=True, blank=True)
+    category = models.ForeignKey(Category, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
+
     def save(self, *args, **kwargs):
-        self.slug = slugify(self.title)
-        # Automatically converts title into a slug (e.g., "My First Post" -> "my-first-post")
+        if not self.slug:  # Only set slug on creation
+            self.slug = slugify(self.title)
         super().save(*args, **kwargs)
-    
-    
-    def __str__(self):# THIS SHOWS THE TITLE NAME INSTAED OF SHOWING THE CONFUSING OBJECTS NAMES
-        return self.title
-    
+
+    def __str__(self):
+        return self.title  
+
+
+# AboutUs model
 class AboutUs(models.Model):
     content = models.TextField()
-    
+
+    def __str__(self):
+        return "About Us"

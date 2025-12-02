@@ -19,12 +19,16 @@
 
           <div class="row g-0">
             <div class="col-md-4">
+              {% comment %} Show post image or fallback to default {% endcomment %}
+              {% with default_images="post_images/default1.png,post_images/default2.png,post_images/default3.png,post_images/default4.png,post_images/default5.png,post_images/default6.png,post_images/default7.png,post_images/default8.png,post_images/default9.png,post_images/default10.png" %}
               <img 
-                src="{{ post.image_url }}" 
-                class="img-fluid rounded-start"
-                style="height: 150px; width: 100%; object-fit: cover;"
-                alt="Post Image"
-              />
+    src="{% if post.image %}{{ post.image.url }}{% else %}/media/post_images/default1.png{% endif %}" 
+    class="img-fluid rounded-start"
+    style="height: 150px; width: 100%; object-fit: cover;"
+    alt="Post Image"
+/>
+
+              {% endwith %}
             </div>
 
             <div class="col-md-8">

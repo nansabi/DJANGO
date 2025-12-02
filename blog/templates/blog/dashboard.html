@@ -1,122 +1,114 @@
 {% extends 'blog/base.html'%}
-{%block content%}
-    <div class="container-fluid ">
-        <div class="row">
-          <div class="col-6">
-              <h3> Hi, {{user.username}}.</h3>
-          </div>
-          <div class="col d-flex justify-content-end">
-              <div>
-                  <h2>Your Groups:</h2>
-                  <ul>
-                      <li>[GROUP NAME]</li>
-                      <li>You are not a member of any groups.</li>
-                  </ul>
-              </div>
-          </div>
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-6">
+            <h3>Hi, {{ user.username }}.</h3>
         </div>
-        <div class="row d-flex justify-content-center">
-          <div class="col-6">
-              [ERRORS]
-          </div>
-        </div>
-        <div class="row">
-          <h2 class="mt-3">{{blog_title}}</h2>
-          <div class="d-flex justify-content-center">
-              <a href="{% url 'blog:new_post' %}" class="btn btn-success">New Post</a>
-          </div>
-        </div>
-        <div class="row m-3">
-            {% if page_obj %}
-      {% comment %} Loop through posts {% endcomment %}
-      {% for post in page_obj %}
-      <div class="col-4 mb-4">
-        <div class="card h-100">
-
-          <div class="row g-0">
-            <div class="col-md-4">
-              <img 
-                src="{{ post.image_url }}" 
-                class="img-fluid rounded-start"
-                style="height: 150px; width: 100%; object-fit: cover;"
-                alt="Post Image"
-              />
+        <div class="col d-flex justify-content-end">
+            <div>
+                <h2>Your Groups:</h2>
+                <ul>
+                    {% if user.groups.all %}
+                        {% for group in user.groups.all %}
+                            <li>{{ group.name }}</li>
+                        {% endfor %}
+                    {% else %}
+                        <li>You are not a member of any groups.</li>
+                    {% endif %}
+                </ul>
             </div>
+        </div>
+    </div>
 
-            <div class="col-md-8">
-              <div class="card-body">
-                <h5 class="card-title">{{ post.title }}</h5>
+    <div class="row d-flex justify-content-center">
+        <div class="col-6">
+            {% include 'blog/includes/errors.html' %}
+        </div>
+    </div>
 
-                <p class="card-text">
-                  {{ post.content|truncatewords:10 }}
-                </p>
+    <div class="row">
+        <h2 class="mt-3">{{ blog_title }}</h2>
+        <div class="d-flex justify-content-center mb-3">
+            <a href="{% url 'blog:new_post' %}" class="btn btn-success">New Post</a>
+        </div>
+    </div>
 
-                <div class="d-flex justify-content-between">
-                  <a href="{% url 'blog:detail' slug=post.slug %}">
-                    Read More
-                  </a>
+    <div class="row m-3">
+        {% if page_obj %}
+            {% for post in page_obj %}
+            <div class="col-4 mb-4">
+                <div class="card h-100">
+                    <div class="row g-0">
+                        <div class="col-md-4">
+                            {% comment %} Show post image or fallback to default {% endcomment %}
+                            {% with default_images="post_images/default1.png,post_images/default2.png,post_images/default3.png,post_images/default4.png,post_images/default5.png,post_images/default6.png,post_images/default7.png,post_images/default8.png,post_images/default9.png,post_images/default10.png" %}
+<img 
+    src="{% if post.image %}{{ post.image.url }}{% else %}/media/post_images/default1.png{% endif %}" 
+    class="img-fluid rounded-start"
+    style="height: 150px; width: 100%; object-fit: cover;"
+    alt="Post Image"
+/>
 
-                  <a class="text-decoration-none text-dark fw-bold" href="#">
-                    {{ post.category.name }}
-                  </a>
+                            {% endwith %}
+                        </div>
+
+                        <div class="col-md-8">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ post.title }}</h5>
+                                <p class="card-text">{{ post.content|truncatewords:10 }}</p>
+
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'blog:detail' slug=post.slug %}">Read More</a>
+                                    <a class="text-decoration-none text-dark fw-bold" href="#">
+                                        {{ post.category.name }}
+                                    </a>
+                                </div>
+
+                                <div class="mt-2 d-flex gap-2">
+                                    <a href="{% url 'blog:edit_post' post.id %}" class="btn btn-sm btn-primary">Edit</a>
+                                    <a href="{% url 'blog:delete_post' post.id %}" class="btn btn-sm btn-danger">Delete</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-
-              </div>
             </div>
-          </div>
+            {% endfor %}
 
-        </div>
-      </div>
-      {% endfor %}
+            <div class="col-12 my-3">
+                {% if page_obj.has_other_pages %}
+                <nav aria-label="Page navigation">
+                    <ul class="pagination">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1">&laquo; first</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">previous</a>
+                        </li>
+                        {% endif %}
 
-      <!-- PAGINATION -->
-      <div class="col-12 my-3">
+                        <li class="page-item disabled">
+                            <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                        </li>
 
-        {% if page_obj.has_other_pages %}
-        <nav aria-label="Page navigation">
-          <ul class="pagination">
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}">next</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">last &raquo;</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
 
-            {% if page_obj.has_previous %}
-            <li class="page-item">
-              <a class="page-link" href="?page=1">&laquo; first</a>
-            </li>
-            <li class="page-item">
-              <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
-                previous
-              </a>
-            </li>
-            {% endif %}
-
-            <li class="page-item disabled">
-              <span class="page-link">
-                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
-              </span>
-            </li>
-
-            {% if page_obj.has_next %}
-            <li class="page-item">
-              <a class="page-link" href="?page={{ page_obj.next_page_number }}">
-                next
-              </a>
-            </li>
-            <li class="page-item">
-              <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">
-                last &raquo;
-              </a>
-            </li>
-            {% endif %}
-
-          </ul>
-        </nav>
+        {% else %}
+            <p>No Posts Found</p>
         {% endif %}
-
-      </div>
-
-    {% else %}
-      <p>No Posts Found</p>
-    {% endif %}
-
-        </div>
-      </div>
+    </div>
+</div>
 {% endblock %}
-   

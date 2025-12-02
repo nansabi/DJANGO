@@ -158,3 +158,7 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = 'c4e9fd9138a56b'
 EMAIL_HOST_PASSWORD = 'c2dd06f7954415'
+
+# Media files (for user-uploaded content)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'  # Uploaded files will be stored in the 'media/' folder
